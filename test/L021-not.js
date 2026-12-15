@@ -29,3 +29,12 @@ test('not holds when its expression is undefined', () => {
     '[{"bindings":{"x":true},"expressions":[{"text":"data.test.p = x","value":true}]}]');
   assert.equal(run(modules, 'data.test.p = x', { input: '{"x":1}' }), '[]');
 });
+
+test('not over a comparison and a membership', () => {
+  const modules = ['package test\np if { not 1 > 2 }\nq if { not 2 in [1, 3] }\nr if { not 2 in [1, 2] }'];
+  assert.equal(run(modules, 'data.test.p = x'),
+    '[{"bindings":{"x":true},"expressions":[{"text":"data.test.p = x","value":true}]}]');
+  assert.equal(run(modules, 'data.test.q = x'),
+    '[{"bindings":{"x":true},"expressions":[{"text":"data.test.q = x","value":true}]}]');
+  assert.equal(run(modules, 'data.test.r = x'), '[]');
+});
